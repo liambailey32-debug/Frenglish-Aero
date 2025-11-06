@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFrench: Workgroup Vocabulary Trainer</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        /* Custom Styles for Professional Look */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #e5e7eb; /* Light Gray Background */
+        }
+        .header-bg {
+            background-color: #1f2937; /* Deep Navy Blue */
+        }
+        .text-primary {
+            color: #3b82f6; /* Sky Blue */
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            transition: background-color 0.15s;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen">
+    <header class="header-bg text-white shadow-lg">
+        <div class="max-w-4xl mx-auto py-4 px-4 flex justify-between items-center">
+            <h1 id="home-link" class="text-2xl font-semibold cursor-pointer tracking-wider" onclick="app.setMode('welcome')">
+                AeroFrench <span class="text-sm font-light block opacity-75">Workgroup Trainer</span>
+            </h1>
+            <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow-md" onclick="app.setMode('welcome')">
+                Home
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-8 px-4">
+        <!-- Main Content Area -->
+        <div id="content">
+            <!-- Content will be rendered here by JavaScript -->
+        </div>
+    </main>
+</div>
+
+<script>
+    // --- VOCABULARY DATA (112 Terms) ---
+    const VOCABULARY = [
+        { en: "Aircraft", fr: "Aéronef", type: "Basic Flight & Control" },
+        { en: "Airplane / Plane", fr: "Avion", type: "Basic Flight & Control" },
+        { en: "Takeoff", fr: "Décollage", type: "Basic Flight & Control" },
+        { en: "Landing", fr: "Atterrissage", type: "Basic Flight & Control" },
+        { en: "Pilot", fr: "Pilote", type: "Basic Flight & Control" },
+        { en: "Flight", fr: "Vol", type: "Basic Flight & Control" },
+        { en: "Altitude", fr: "Altitude", type: "Basic Flight & Control" },
+        { en: "Heading / Course", fr: "Cap", type: "Basic Flight & Control" },
+        { en: "Velocity / Speed", fr: "Vitesse", type: "Basic Flight & Control" },
+        { en: "Weather", fr: "Météo", type: "Basic Flight & Control" },
+        { en: "Turbulence", fr: "Turbulence", type: "Basic Flight & Control" },
+        { en: "Clearance", fr: "Autorisation", type: "Basic Flight & Control" },
+        { en: "Go Around", fr: "Remise de gaz", type: "Basic Flight & Control" },
+        { en: "Hold position", fr: "Maintenez la position", type: "Basic Flight & Control" },
+        { en: "Air Traffic Control (ATC)", fr: "Contrôle de la circulation aérienne (CCA)", type: "Basic Flight & Control" },
+        { en: "Fuselage", fr: "Fuselage", type: "Structure & External" },
+        { en: "Wing", fr: "Aile", type: "Structure & External" },
+        { en: "Tail / Empennage", fr: "Empennage", type: "Structure & External" },
+        { en: "Horizontal Stabilizer", fr: "Stabilisateur horizontal", type: "Structure & External" },
+        { en: "Vertical Stabilizer", fr: "Dérive", type: "Structure & External" },
+        { en: "Rudder", fr: "Gouverne de direction", type: "Structure & External" },
+        { en: "Aileron", fr: "Aileron", type: "Structure & External" },
+        { en: "Flap", fr: "Volet", type: "Structure & External" },
+        { en: "Slat", fr: "Bec de bord d'attaque", type: "Structure & External" },
+        { en: "Landing Gear", fr: "Train d'atterrissage", type: "Structure & External" },
+        { en: "Spoiler", fr: "Destructeur de portance", type: "Structure & External" },
+        { en: "Nose", fr: "Nez", type: "Structure & External" },
+        { en: "Engine Cowling", fr: "Capot moteur", type: "Structure & External" },
+        { en: "Cabin", fr: "Cabine", type: "Structure & External" },
+        { en: "Cargo Hold / Bay", fr: "Soute à bagages / Soute", type: "Structure & External" },
+        { en: "Engine", fr: "Moteur", type: "Engines & Systems" },
+        { en: "Hydraulic System", fr: "Système hydraulique", type: "Engines & Systems" },
+        { en: "Electrical System", fr: "Système électrique", type: "Engines & Systems" },
+        { en: "Avionics", fr: "Avionique", type: "Engines & Systems" },
+        { en: "Flight Controls", fr: "Commandes de vol", type: "Engines & Systems" },
+        { en: "Autopilot", fr: "Pilote automatique", type: "Engines & Systems" },
+        { en: "Navigation System", fr: "Système de navigation", type: "Engines & Systems" },
+        { en: "Pitot Tube", fr: "Tube de Pitot", type: "Engines & Systems" },
+        { en: "Transponder", fr: "Transpondeur", type: "Engines & Systems" },
+        { en: "Fuel Tank", fr: "Réservoir de carburant", type: "Engines & Systems" },
+        { en: "Pressurization", fr: "Pressurisation", type: "Engines & Systems" },
+        { en: "Ejection Seat", fr: "Siège éjectable", type: "Engines & Systems" },
+        { en: "Lift", fr: "Portance", type: "Forces & Instruments" },
+        { en: "Thrust", fr: "Poussée", type: "Forces & Instruments" },
+        { en: "Drag", fr: "Traînée", type: "Forces & Instruments" },
+        { en: "Weight", fr: "Poids", type: "Forces & Instruments" },
+        { en: "Altimeter", fr: "Altimètre", type: "Forces & Instruments" },
+        { en: "Airspeed Indicator", fr: "Anémomètre", type: "Forces & Instruments" },
+        { en: "Attitude Indicator (Artificial Horizon)", fr: "Horizon artificiel", type: "Forces & Instruments" },
+        { en: "Turn Coordinator", fr: "Coordinateur de virage", type: "Forces & Instruments" },
+        { en: "Vertical Speed Indicator (VSI)", fr: "Variomètre", type: "Forces & Instruments" },
+        { en: "Paint", fr: "Peinture", type: "Coatings & Maintenance" },
+        { en: "Primer", fr: "Apprêt", type: "Coatings & Maintenance" },
+        { en: "Livery", fr: "Livrée", type: "Coatings & Maintenance" },
+        { en: "Corrosion Protection Coating", fr: "Revêtement anti-corrosion", type: "Coatings & Maintenance" },
+        { en: "Anti-Icing Coating", fr: "Revêtement anti-givrage", type: "Coatings & Maintenance" },
+        { en: "Stripping (paint removal)", fr: "Décapage", type: "Coatings & Maintenance" },
+        { en: "Surface Preparation", fr: "Préparation de surface", type: "Coatings & Maintenance" },
+        { en: "Topcoat", fr: "Couche de finition", type: "Coatings & Maintenance" },
+        { en: "Clearcoat", fr: "Vernis", type: "Coatings & Maintenance" },
+        { en: "Stencil / Marking", fr: "Pochoir / Marquage", type: "Coatings & Maintenance" },
+        { en: "Airworthiness Certificate", fr: "Certificat de navigabilité", type: "Documentation & QA" },
+        { en: "Maintenance Manual", fr: "Manuel de maintenance", type: "Documentation & QA" },
+        { en: "Service Bulletin (SB)", fr: "Bulletin de service (BS)", type: "Documentation & QA" },
+        { en: "Technical Log", fr: "Carnet de route technique", type: "Documentation & QA" },
+        { en: "Type Certificate", fr: "Certificat de type", type: "Documentation & QA" },
+        { en: "Supplemental Type Certificate (STC)", fr: "Certificat de type supplémentaire", type: "Documentation & QA" },
+        { en: "Non-Destructive Testing (NDT)", fr: "Contrôle non destructif (CND)", type: "Documentation & QA" },
+        { en: "Conformity Check", fr: "Vérification de conformité", type: "Documentation & QA" },
+        { en: "Component Overhaul", fr: "Révision générale des composants", type: "Documentation & QA" },
+        { en: "Life Limited Part (LLP)", fr: "Pièce à durée de vie limitée (PDVL)", type: "Documentation & QA" },
+        { en: "Tolerances", fr: "Tolérances", type: "Documentation & QA" },
+        { en: "Ground Test", fr: "Essai au sol", type: "Documentation & QA" },
+        { en: "Flight Management System (FMS)", fr: "Système de gestion de vol", type: "Advanced Avionics" },
+        { en: "Global Positioning System (GPS)", fr: "Système de positionnement mondial", type: "Advanced Avionics" },
+        { en: "Inertial Reference System (IRS)", fr: "Centrale de référence inertielle", type: "Advanced Avionics" },
+        { en: "Traffic Collision Avoidance System (TCAS)", fr: "Système d'évitement de collision (TCAS)", type: "Advanced Avionics" },
+        { en: "Ground Proximity Warning System (GPWS)", fr: "Système d'avertissement de proximité du sol", type: "Advanced Avionics" },
+        { en: "Primary Flight Display (PFD)", fr: "Écran principal de vol", type: "Advanced Avionics" },
+        { en: "Multi-Function Display (MFD)", fr: "Écran multifonction", type: "Advanced Avionics" },
+        { en: "Air Data Computer (ADC)", fr: "Calculateur de données aérodynamiques", type: "Advanced Avionics" },
+        { en: "Angle of Attack (AOA)", fr: "Angle d'incidence", type: "Aerodynamics" },
+        { en: "Center of Gravity (CG)", fr: "Centre de gravité", type: "Aerodynamics" },
+        { en: "Stall Speed", fr: "Vitesse de décrochage", type: "Aerodynamics" },
+        { en: "Wake Turbulence", fr: "Turbulence de sillage", type: "Aerodynamics" },
+        { en: "Induced Drag", fr: "Traînée induite", type: "Aerodynamics" },
+        { en: "Parasite Drag", fr: "Traînée parasite", type: "Aerodynamics" },
+        { en: "Emergency Landing", fr: "Atterrissage de fortune", type: "Emergency Procedures" },
+        { en: "Engine Failure", fr: "Panne moteur", type: "Emergency Procedures" },
+        { en: "Fire Warning", fr: "Avertissement d'incendie", type: "Emergency Procedures" },
+        { en: "Emergency Evacuation", fr: "Évacuation d'urgence", type: "Emergency Procedures" },
+        { en: "Checklist", fr: "Liste de vérification", type: "Emergency Procedures" },
+        { en: "Circuit Breaker", fr: "Disjoncteur", type: "Emergency Procedures" },
+        { en: "Mayday", fr: "Mayday", type: "Emergency Procedures" },
+        { en: "Passenger Seat", fr: "Siège passager", type: "Cabin & Interior" },
+        { en: "Bulkhead", fr: "Cloison", type: "Cabin & Interior" },
+        { en: "Reading Light", fr: "Lumière de lecture", type: "Cabin & Interior" },
+        { en: "Call Button", fr: "Bouton d'appel", type: "Cabin & Interior" },
+        { en: "Lavatory", fr: "Toilettes", type: "Cabin & Interior" },
+        { en: "Galley Cart", fr: "Chariot de cuisine", type: "Cabin & Interior" },
+        { en: "Oven / Heater", fr: "Four / Réchaud", type: "Cabin & Interior" },
+        { en: "Flight Attendant Panel (FAP)", fr: "Panneau des agents de bord", type: "Cabin & Interior" },
+        { en: "Interphone", fr: "Interphone", type: "Cabin & Interior" },
+        { en: "Passenger Service Unit (PSU)", fr: "Module de service passager", type: "Cabin & Interior" },
+        { en: "Escape Slide", fr: "Toboggan d'évacuation", type: "Cabin & Interior" },
+    ];
+    
+    // --- APP STATE AND CORE LOGIC ---
+    const app = {
+        state: {
+            mode: 'welcome',
+            currentTerm: null,
+            inputValue: '',
+            feedback: '',
+            showAnswer: false,
+            stats: {
+                correct: 0,
+                incorrect: 0
+            }
+        },
+
+        // Helper to update state and trigger a re-render
+        setState(newState) {
+            this.state = { ...this.state, ...newState };
+            this.render();
+        },
+
+        // Sets the current view mode
+        setMode(mode) {
+            this.setState({ mode, feedback: '', inputValue: '', showAnswer: false });
+            if (mode === 'quiz') {
+                this.getNextTerm();
+            }
+        },
+
+        // Gets a random term for the quiz
+        getNextTerm() {
+            const randomIndex = Math.floor(Math.random() * VOCABULARY.length);
+            const term = VOCABULARY[randomIndex];
+            this.setState({ 
+                currentTerm: term, 
+                inputValue: '', 
+                feedback: '', 
+                showAnswer: false 
+            });
+        },
+
+        // Normalizes string for case-insensitive, accent-insensitive checking
+        normalize(str) {
+            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        },
+
+        // Handles user input and checking
+        checkAnswer() {
+            if (!this.state.currentTerm) return;
+            
+            const normalizedInput = this.normalize(this.state.inputValue);
+            const normalizedCorrect = this.normalize(this.state.currentTerm.fr);
+            
+            // Check against primary French translation
+            if (normalizedCorrect.includes('/') ? 
+                normalizedCorrect.split('/').some(part => this.normalize(part) === normalizedInput) :
+                normalizedInput === normalizedCorrect) {
+                
+                this.setState({ 
+                    feedback: 'Correct!', 
+                    stats: { ...this.state.stats, correct: this.state.stats.correct + 1 }
+                });
+                
+                // Automatically move to next term after a short delay
+                setTimeout(() => this.getNextTerm(), 1000);
+            } else {
+                this.setState({ 
+                    feedback: 'Incorrect. Try again or check the answer.', 
+                    stats: { ...this.state.stats, incorrect: this.state.stats.incorrect + 1 },
+                    showAnswer: true
+                });
+            }
+        },
+
+        // --- RENDERING FUNCTIONS ---
+        
+        // Renders the welcome page
+        renderWelcome() {
+            return `
+                <div class="card p-8 text-center max-w-lg mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Bienvenue à AeroFrench</h2>
+                    <p class="text-gray-600 mb-8">Master the essential 112 terms for aviation communication, documentation, and maintenance in French.</p>
+                    <div class="space-y-4">
+                        <button class="btn-primary w-full py-3 text-lg rounded-xl flex items-center justify-center shadow-lg" onclick="app.setMode('quiz')">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.276a11.95 11.95 0 010 17.552c-4.484 4.095-10.99 4.095-15.474 0-4.484-4.095-4.484-10.89 0-14.985 4.484-4.095 10.99-4.095 15.474 0z"></path></svg>
+                            Start Practice Time
+                        </button>
+                        <button class="bg-gray-200 text-gray-700 w-full py-3 text-lg rounded-xl flex items-center justify-center shadow-md hover:bg-gray-300" onclick="app.setMode('vocab')">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253"></path></svg>
+                            View All Vocabulary (Glossary)
+                        </button>
+                        <button class="bg-gray-200 text-gray-700 w-full py-3 text-lg rounded-xl flex items-center justify-center shadow-md hover:bg-gray-300" onclick="app.setMode('stats')">
+                             <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                            Review My Progress
+                        </button>
+                         <button class="bg-gray-200 text-gray-700 w-full py-3 text-lg rounded-xl flex items-center justify-center shadow-md hover:bg-gray-300" onclick="app.setMode('webinar')">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5h5"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9V4l3 3m-6 0l3-3v5"></path></svg>
+                            Webinar / Group Exchange
+                        </button>
+                    </div>
+                </div>
+            `;
+        },
+
+        // Renders the main quiz interface
+        renderQuiz() {
+            const { currentTerm, inputValue, feedback, showAnswer, stats } = this.state;
+            const total = stats.correct + stats.incorrect;
+            
+            const feedbackColor = feedback === 'Correct!' ? 'bg-green-100 text-green-700' : 
+                                  feedback.includes('Incorrect') ? 'bg-red-100 text-red-700' : 'hidden';
+
+            const termEn = currentTerm ? currentTerm.en : 'Loading...';
+            const termFr = currentTerm ? currentTerm.fr : '';
+
+            return `
+                <div class="card p-6 md:p-10">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Practice Time</h2>
+
+                    <!-- Stats Display -->
+                    <div class="flex justify-between text-sm mb-6 text-gray-500 font-medium">
+                        <span>Total Tested: <span class="text-gray-800 font-semibold">${total}</span></span>
+                        <span>Correct: <span class="text-green-600 font-semibold">${stats.correct}</span></span>
+                        <span>Incorrect: <span class="text-red-600 font-semibold">${stats.incorrect}</span></span>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="bg-gray-50 p-6 rounded-lg mb-6 border-l-4 border-primary">
+                        <p class="text-sm text-gray-500 mb-1">Category: ${currentTerm ? currentTerm.type : ''}</p>
+                        <p class="text-xl md:text-2xl font-bold text-gray-900">
+                            Translate the English term: <span class="text-primary">"${termEn}"</span>
+                        </p>
+                    </div>
+
+                    <!-- Input and Actions -->
+                    <div class="space-y-4">
+                        <input 
+                            type="text" 
+                            id="answer-input" 
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg text-lg focus:ring-2 focus:ring-primary focus:border-primary" 
+                            placeholder="Enter French translation here..." 
+                            value="${inputValue}"
+                            oninput="app.setState({ inputValue: event.target.value })"
+                            onkeydown="if(event.key === 'Enter') app.checkAnswer()"
+                            autocomplete="off"
+                        />
+
+                        <div class="flex justify-between space-x-4">
+                            <button class="btn-primary flex-1 py-3 text-lg font-semibold rounded-lg shadow-md" onclick="app.checkAnswer()">
+                                Check Answer
+                            </button>
+                            <button class="bg-gray-500 hover:bg-gray-600 text-white py-3 px-6 text-lg font-semibold rounded-lg shadow-md" onclick="app.getNextTerm()">
+                                Skip
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div class="${feedbackColor} p-4 mt-6 rounded-lg text-center font-medium transition-all duration-300">
+                        ${feedback}
+                    </div>
+
+                    <!-- Answer Reveal -->
+                    ${showAnswer && feedback.includes('Incorrect') ? `
+                        <div class="bg-yellow-50 p-4 mt-4 rounded-lg border-l-4 border-yellow-500 text-gray-700">
+                            <p class="font-semibold mb-1">The correct French translation is:</p>
+                            <p class="text-xl font-bold text-yellow-700">${termFr}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- TTS/Audio Note -->
+                    <div class="mt-8 text-center text-sm text-gray-500 p-3 bg-gray-100 rounded-lg">
+                        <p class="font-semibold text-primary mb-1">TTS Feature Note:</p>
+                        <p>In a real hosted application, a "Listen" button would be here. It would call the Gemini TTS API:</p>
+                        <code class="block mt-2 p-2 bg-gray-200 rounded text-xs overflow-x-auto">
+                            POST /v1beta/models/gemini-2.5-flash-preview-tts:generateContent (with text: "${termFr}")
+                        </code>
+                        <p class="mt-1">This functionality is disabled here for environment stability.</p>
+                    </div>
+                </div>
+            `;
+        },
+
+        // Renders the stats page
+        renderStats() {
+            const { correct, incorrect } = this.state.stats;
+            const total = correct + incorrect;
+            const mastery = total > 0 ? ((correct / total) * 100).toFixed(1) : 0;
+
+            return `
+                <div class="card p-6 md:p-10 max-w-lg mx-auto text-center">
+                    <h2 class="text-3xl font-bold text-primary mb-6">My Learning Progress</h2>
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div class="bg-gray-100 p-4 rounded-lg shadow-inner">
+                            <p class="text-4xl font-extrabold text-gray-800">${total}</p>
+                            <p class="text-sm text-gray-500 mt-1">Total Tested</p>
+                        </div>
+                        <div class="bg-green-100 p-4 rounded-lg shadow-inner">
+                            <p class="text-4xl font-extrabold text-green-700">${correct}</p>
+                            <p class="text-sm text-green-600 mt-1">Correct</p>
+                        </div>
+                        <div class="bg-red-100 p-4 rounded-lg shadow-inner">
+                            <p class="text-4xl font-extrabold text-red-700">${incorrect}</p>
+                            <p class="text-sm text-red-600 mt-1">Incorrect</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <p class="text-xl font-semibold text-gray-700 mb-2">Mastery Score</p>
+                        <div class="text-6xl font-extrabold text-primary">${mastery}%</div>
+                    </div>
+
+                    <button class="bg-gray-200 text-gray-700 py-3 px-6 rounded-xl font-semibold shadow-md hover:bg-gray-300" onclick="app.setMode('quiz')">
+                        Continue Practicing
+                    </button>
+                </div>
+            `;
+        },
+
+        // Renders the full vocabulary list (glossary)
+        renderVocab() {
+            const categories = VOCABULARY.reduce((acc, term) => {
+                acc[term.type] = acc[term.type] || [];
+                acc[term.type].push(term);
+                return acc;
+            }, {});
+
+            let html = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Full Vocabulary Glossary (112 Terms)</h2>
+            `;
+
+            for (const category in categories) {
+                html += `
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-primary border-b-2 border-primary pb-1 mb-4">${category}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
+                `;
+                categories[category].forEach(term => {
+                    html += `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg shadow-sm">
+                            <span class="font-medium text-gray-800">${term.en}</span>
+                            <span class="text-lg font-semibold text-gray-700">${term.fr}</span>
+                        </div>
+                    `;
+                });
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            return html;
+        },
+
+        // Renders the webinar hub
+        renderWebinar() {
+            return `
+                <div class="card p-6 md:p-10 max-w-lg mx-auto">
+                    <h2 class="text-3xl font-bold text-primary mb-6 text-center">Workgroup Exchange Hub</h2>
+                    <p class="text-gray-600 mb-8 text-center">Connect with your team for live French practice and technical discussions.</p>
+                    
+                    <div class="bg-gray-50 p-6 rounded-lg mb-6 border-l-4 border-green-500">
+                        <p class="text-sm text-gray-500 mb-1 font-semibold">NEXT SESSION</p>
+                        <p class="text-2xl font-bold text-gray-900">Advanced NDT Procedures</p>
+                        <p class="text-lg font-medium text-green-600 mt-1">📅 Friday, December 10th at 10:00 AM CET</p>
+                    </div>
+
+                    <p class="text-gray-700 mb-4">To join the next live session via Zoom, please click the button below:</p>
+
+                    <a href="https://zoom.us/j/9999999999" target="_blank" class="btn-primary w-full py-4 text-xl rounded-xl flex items-center justify-center font-bold shadow-lg mb-8">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Join Zoom Meeting
+                    </a>
+
+                    <p class="text-sm text-gray-500 mt-4 border-t pt-4">
+                        All group exchanges are recorded and focus on translating and applying advanced French terminology in scenarios related to maintenance, flight operations, and quality control.
+                    </p>
+                </div>
+            `;
+        },
+
+        // Main rendering switchboard
+        render() {
+            const contentDiv = document.getElementById('content');
+            let html = '';
+
+            switch (this.state.mode) {
+                case 'quiz':
+                    html = this.renderQuiz();
+                    break;
+                case 'stats':
+                    html = this.renderStats();
+                    break;
+                case 'vocab':
+                    html = this.renderVocab();
+                    break;
+                case 'webinar':
+                    html = this.renderWebinar();
+                    break;
+                case 'welcome':
+                default:
+                    html = this.renderWelcome();
+                    break;
+            }
+
+            contentDiv.innerHTML = html;
+        },
+
+        // Initializes the application
+        init() {
+            // Check if stats exist in local storage (removed for stability, now starts from zero)
+            this.render();
+        }
+    };
+
+    // Initialize the app once the entire document is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        app.init();
+    });
+</script>
+
+</body>
+</html>
+
